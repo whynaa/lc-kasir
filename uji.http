@@ -1,0 +1,86 @@
+# Contoh permintaan untuk ekstensi REST Client (VS Code).
+# Pasang ekstensinya saat jam persiapan, selagi internet masih nyala.
+# Klik "Send Request" di atas tiap blok.
+# Ganti angka id setelah kamu membuat data.
+
+@base = http://localhost:3000
+
+### Kesehatan — harus ada sejak starter, bukan buatanmu
+GET {{base}}/kesehatan
+
+### Tambah produk (harus 201)
+POST {{base}}/produk
+Content-Type: application/json
+
+{
+  "nama": "Es Teh",
+  "harga": 3000,
+  "stok": 20
+}
+
+### Tambah produk kedua
+POST {{base}}/produk
+Content-Type: application/json
+
+{
+  "nama": "Roti Bakar",
+  "harga": 5000,
+  "stok": 10
+}
+
+### Form tidak valid — harus ditolak (400)
+POST {{base}}/produk
+Content-Type: application/json
+
+{
+  "nama": "",
+  "harga": 0,
+  "stok": -1
+}
+
+### Daftar produk
+GET {{base}}/produk
+
+### Detail produk — ganti 1 dengan id yang muncul saat tambah
+GET {{base}}/produk/1
+
+### Ubah harga produk
+PATCH {{base}}/produk/1
+Content-Type: application/json
+
+{
+  "harga": 3500
+}
+
+### Buat penjualan dua jenis barang
+# total harus 2 * harga es teh + 1 * harga roti pada saat itu
+POST {{base}}/penjualan
+Content-Type: application/json
+
+{
+  "kode": "NOTA-001",
+  "items": [
+    { "produkId": 1, "jumlah": 2 },
+    { "produkId": 2, "jumlah": 1 }
+  ]
+}
+
+### Stok tidak cukup — harus ditolak, stok dan nota tidak berubah
+POST {{base}}/penjualan
+Content-Type: application/json
+
+{
+  "kode": "NOTA-002",
+  "items": [
+    { "produkId": 1, "jumlah": 9999 }
+  ]
+}
+
+### Daftar penjualan
+GET {{base}}/penjualan
+
+### Detail penjualan
+GET {{base}}/penjualan/1
+
+### Batalkan penjualan — stok kembali
+PATCH {{base}}/penjualan/1/batal

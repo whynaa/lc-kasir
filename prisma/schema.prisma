@@ -1,0 +1,13 @@
+// Ujian live coding XI RPL — SMK Telkom Malang
+// Schema ini SENGAJA dikosongkan.
+// Jangan mengubah blok generator dan datasource.
+// Tulis model sesuai kamus data di README.md di bawah baris ini.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
