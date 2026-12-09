@@ -1,7 +1,8 @@
 // Ujian live coding XI RPL — SMK Telkom Malang
-// Schema ini SENGAJA dikosongkan.
 // Jangan mengubah blok generator dan datasource.
-// Tulis model sesuai kamus data di README.md di bawah baris ini.
+// Model User adalah CONTOH yang sudah jadi. Jangan dihapus.
+// Tugas ujian: tambahkan model Produk, Penjualan, dan DetailPenjualan
+// di bawah model User. Kamus field-nya ada di README.md.
 
 generator client {
   provider = "prisma-client-js"
@@ -11,3 +12,13 @@ datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  id          Int     @id @default(autoincrement())
+  namaLengkap String  @db.VarChar(100)
+  email       String  @unique @db.VarChar(100)
+  telepon     String? @db.VarChar(20)
+  aktif       Boolean @default(true)
+}
+
+// Tulis model ujian di bawah baris ini.

@@ -8,6 +8,34 @@
 ### Kesehatan — harus ada sejak starter, bukan buatanmu
 GET {{base}}/kesehatan
 
+### Tambah user (contoh CRUD, bukan soal ujian)
+POST {{base}}/user
+Content-Type: application/json
+
+{
+  "namaLengkap": "Budi Santoso",
+  "email": "budi@sekolah.id",
+  "telepon": "081234567890"
+}
+
+### Daftar user
+GET {{base}}/user
+
+### Detail user — ganti 1 dengan id yang muncul saat tambah
+GET {{base}}/user/1
+
+### Ubah user
+PATCH {{base}}/user/1
+Content-Type: application/json
+
+{
+  "telepon": "081111111111",
+  "aktif": false
+}
+
+### Hapus user
+DELETE {{base}}/user/1
+
 ### Tambah produk (harus 201)
 POST {{base}}/produk
 Content-Type: application/json

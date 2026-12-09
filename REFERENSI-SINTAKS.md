@@ -1,8 +1,10 @@
 # Referensi sintaks offline
 
-Baca file ini saat internet sudah dimatikan. Isinya pola kode, bukan jawaban ujian.
+Baca file ini saat internet sudah dimatikan.
 
-Contoh di bawah memakai urusan **gudang** (`Barang`, `Mutasi`). Ujianmu urusan **kantin** (`Produk`, `Penjualan`, `DetailPenjualan`). Samakan polanya, ganti nama dan aturannya sesuai README.
+Contoh program yang sudah bisa dijalankan ada di folder `src/user` (CRUD User: DTO, service, controller, module). Tiru susunan file itu. Contoh itu tidak memuat relasi, stok, dan transaksi database.
+
+Cuplikan di bawah memakai urusan **gudang** (`Barang`, `Mutasi`) untuk pola yang belum ada di CRUD User. Ujianmu urusan **kantin** (`Produk`, `Penjualan`, `DetailPenjualan`). Samakan polanya, ganti nama dan aturannya sesuai README.
 
 ---
 
@@ -53,23 +55,13 @@ Ulangi `npx prisma generate` setiap kali schema berubah. Server yang sedang `sta
 
 ---
 
-## 2. Perintah membuat file Nest
+## 2. File Nest untuk ujian sudah ada
 
-Jalankan di folder project. `--no-spec` artinya tanpa file tes.
+`src/produk` dan `src/penjualan` sudah berisi module, controller, DTO, dan service. Keduanya sudah didaftarkan di `app.module.ts`. Jangan menjalankan `nest g` untuk nama itu, karena file-nya akan bentrok.
 
-```bash
-npx nest g module produk --no-spec
-npx nest g controller produk --no-spec
-npx nest g service produk --no-spec
+Yang ditulis siswa adalah isi method di `produk.service.ts` dan `penjualan.service.ts`, plus model di `schema.prisma`.
 
-npx nest g module penjualan --no-spec
-npx nest g controller penjualan --no-spec
-npx nest g service penjualan --no-spec
-```
-
-CLI akan mendaftarkan module ke `app.module.ts`. Jangan menghapus `PrismaModule` dan `AppController`.
-
-`PrismaModule` sudah `@Global()`. Di service cukup inject `PrismaService`. Tidak perlu menulis `PrismaModule` lagi di `imports` module produk atau penjualan.
+`PrismaModule` sudah `@Global()`. `PrismaService` sudah masuk lewat constructor service. Tidak perlu menulis `PrismaModule` lagi di `imports`.
 
 ---
 

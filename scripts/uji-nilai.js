@@ -46,26 +46,36 @@ function bacaSchema() {
 function adaMigrasi() {
   const akar = path.join(process.cwd(), 'prisma', 'migrations');
   if (!fs.existsSync(akar)) return false;
+  let gabunganSql = '';
   const tumpukan = [akar];
   while (tumpukan.length > 0) {
     const folder = tumpukan.pop();
     for (const nama of fs.readdirSync(folder)) {
       const penuh = path.join(folder, nama);
       if (fs.statSync(penuh).isDirectory()) {
-        tumpukan.push(penuh);
+        if (!nama.includes('contoh_user')) tumpukan.push(penuh);
         continue;
       }
+      if (nama.includes('contoh_user')) continue;
       if (!nama.endsWith('.sql')) continue;
       const sql = fs.readFileSync(penuh, 'utf8').toLowerCase();
-      if (sql.includes('create table')) return true;
+      gabunganSql += `\n${sql}`;
     }
   }
-  return false;
+  return (
+    gabunganSql.includes('create table') &&
+    gabunganSql.includes('produk') &&
+    gabunganSql.includes('penjualan') &&
+    gabunganSql.includes('detailpenjualan')
+  );
 }
 
 function cekSchema() {
   const schema = bacaSchema();
-  const jumlahModel = (schema.match(/^model\s+\w+\s*\{/gm) || []).length;
+  const modelUjian = ['Produk', 'Penjualan', 'DetailPenjualan'];
+  const modelHilang = modelUjian.filter(
+    (nama) => !new RegExp(`^model\\s+${nama}\\s*\\{`, 'm').test(schema),
+  );
   const jumlahRelasi = (schema.match(/@relation\s*\(/g) || []).length;
   const fieldWajib = [
     'nama',
@@ -86,7 +96,11 @@ function cekSchema() {
   const mysql = /provider\s*=\s*"mysql"/.test(schema);
   const alasan = [];
   if (!mysql) alasan.push('provider datasource harus tetap "mysql"');
-  if (jumlahModel < 3) alasan.push(`model baru ${jumlahModel}, wajib minimal 3`);
+  if (modelHilang.length > 0) {
+    alasan.push(
+      `model ujian belum ada: ${modelHilang.join(', ')}. Model User hanya contoh.`,
+    );
+  }
   if (jumlahRelasi < 2) alasan.push('relasi @relation kurang (wajib minimal 2)');
   if (fieldHilang.length > 0) {
     alasan.push(`field belum ada di schema: ${fieldHilang.join(', ')}`);
@@ -199,13 +213,13 @@ async function main() {
     catat(
       'B',
       false,
-      'Model sudah ada, tetapi folder prisma/migrations belum berisi SQL. Jalankan npx prisma migrate dev --name init.',
+      'Model ujian sudah ada, tetapi migrasi tabel kantin belum ada. Jangan mengubah folder contoh_user. Jalankan npx prisma migrate dev --name init.',
     );
   } else if (!schema.migrasi) {
     catat(
       'B',
       false,
-      'Nama field sudah ada, tetapi migrasi belum ditemukan. Jalankan npx prisma migrate dev --name init lalu ulangi npm run nilai.',
+      'Nama field sudah ada, tetapi migrasi tabel kantin belum ditemukan. Migrasi contoh_user tidak dihitung. Jalankan npx prisma migrate dev --name init lalu ulangi npm run nilai.',
     );
   } else {
     catat('B', true, 'Minimal 3 model, relasi, kamus field, dan file migrasi ada.');

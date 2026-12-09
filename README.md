@@ -50,24 +50,47 @@ Jangan menghapus bagian ini. Kamu memakai ulang, bukan menulis dari nol.
 | `src/app.module.ts` | Module utama. Nanti module buatanmu didaftarkan di sini. |
 | `src/app.controller.ts` | `GET /kesehatan` untuk bukti koneksi. |
 | `src/prisma/` | `PrismaService` yang sudah dihubungkan ke Nest. Module-nya global. |
-| `prisma/schema.prisma` | Generator dan datasource MySQL saja. **Model masih kosong.** |
+| `prisma/schema.prisma` | Koneksi MySQL dan model contoh `User`. Model ujian masih kosong. |
+| `src/user/` | Contoh CRUD User yang sudah jalan. Bukan bagian yang dinilai. |
+| `src/produk/` | Resource produk. Route dan DTO sudah ada. Service masih kosong. |
+| `src/penjualan/` | Resource transaksi penjualan. Route dan DTO sudah ada. Service masih kosong. |
 | `database/buat-database.sql` | Perintah SQL untuk membuat database kosong, bukan tabel. |
 | `.env.example` | Contoh koneksi MySQL lokal. |
 | `uji.http` | Contoh permintaan API. |
 | `REFERENSI-SINTAKS.md` | Pola kode untuk dibuka saat internet mati. |
 | `scripts/uji-nilai.js` | Penghitung nilai. |
 
-Bentuk folder setelah kamu selesai kira-kira seperti ini. Yang bertanda **kamu** belum ada di starter.
+Bentuk folder ujian. Yang kamu isi adalah model di schema dan isi method di service.
 
 ```text
-prisma/schema.prisma          sudah ada, model kamu yang menulis
-src/main.ts                   sudah ada
-src/app.module.ts             sudah ada, tambah module kamu
-src/app.controller.ts         sudah ada
-src/prisma/                   sudah ada
-src/produk/                   kamu
-src/penjualan/                kamu
+prisma/schema.prisma                 sudah ada: model User. Model ujian kamu yang menambah
+prisma/migrations/                   sudah ada: tabel User saja
+src/user/                            contoh CRUD jadi, jangan dihapus
+src/produk/produk.controller.ts      route sudah disambungkan
+src/produk/dto/                      validasi form produk sudah ada
+src/produk/produk.service.ts         kamu isi method-nya
+src/penjualan/penjualan.controller.ts route sudah disambungkan
+src/penjualan/dto/                   validasi form nota sudah ada
+src/penjualan/penjualan.service.ts   kamu isi method-nya
 ```
+
+## Contoh kode: CRUD User
+
+Folder `src/user` adalah program utuh yang boleh kamu baca saat internet mati. Bandingkan dengan `src/produk` dan `src/penjualan`: di sana controller dan DTO sudah terpasang, service-nya masih melempar `NotImplementedException`. Ganti isi method service mengikuti pola `UserService`.
+
+Jangan membuat resource baru dengan `nest g` untuk produk atau penjualan. File dan pendaftarannya di `app.module.ts` sudah ada. Jangan menghapus model `User`, folder `src/user`, atau migrasi `prisma/migrations/20251209100000_contoh_user`.
+
+| Perintah | Method dan path | Body |
+| --- | --- | --- |
+| Tambah | `POST /user` | `namaLengkap`, `email`, `telepon` (telepon boleh tidak dikirim) |
+| Daftar | `GET /user` | — |
+| Detail | `GET /user/1` | — |
+| Ubah | `PATCH /user/1` | field yang ingin diubah, termasuk `aktif` |
+| Hapus | `DELETE /user/1` | — |
+
+Email wajib berbentuk email dan tidak boleh sama dengan user lain. Email kembar dibalas 400. Id yang tidak ada dibalas 404. `aktif` otomatis `true` saat data dibuat.
+
+Yang belum ada di contoh ini, dan menjadi bagian soal: relasi antar model, hitungan total, pengurangan stok, dan `prisma.$transaction`. Pola relasi dan transaksi ada di [`REFERENSI-SINTAKS.md`](REFERENSI-SINTAKS.md).
 
 ---
 
@@ -221,7 +244,7 @@ Centang dari kode dan dari percobaan di `uji.http` atau `npm run nilai`. Satu ta
 - [ ] Ada model `Produk`, `Penjualan`, dan `DetailPenjualan` dengan field pada kamus data.
 - [ ] Ada minimal dua `@relation` yang menghubungkan detail ke nota dan detail ke produk.
 - [ ] `kode` unik.
-- [ ] `npx prisma migrate dev --name init` sukses dan folder `prisma/migrations` berisi SQL `CREATE TABLE`.
+- [ ] `npx prisma migrate dev --name init` sukses. Muncul folder migrasi baru selain `20251209100000_contoh_user`, dan SQL-nya membuat tabel ujian.
 - [ ] `npx prisma generate` sukses setelah schema terakhir.
 
 ### C. Form produk — selesai sampai sini = 50
@@ -367,12 +390,14 @@ Jika root punya password `rahasia`, tulis `mysql://root:rahasia@127.0.0.1:3306/k
 
 Pakai `127.0.0.1`, bukan `localhost`.
 
-Cek koneksi, nyalakan server, buka kesehatan:
+Terapkan tabel contoh User, cek koneksi, nyalakan server:
 
 ```bash
 npm run siapkan
 npm run start:dev
 ```
+
+`npm run siapkan` membuat tabel `User` dari migrasi yang sudah ada di repo. Tabel produk dan penjualan belum dibuat di langkah ini.
 
 Biarkan terminal `start:dev` tetap terbuka. Di browser buka:
 
@@ -396,13 +421,14 @@ Pasang ekstensi VS Code **REST Client** (penerbit Huachao Mao) lewat panel Exten
 code --install-extension humao.rest-client
 ```
 
-Buka `uji.http`, klik **Send Request** pada blok kesehatan. Kalau ekstensi tidak sempat terpasang, permintaan GET bisa dibuka di browser. Untuk POST, PowerShell harus memakai `curl.exe`, bukan `curl`:
+Buka `uji.http`. Kirim blok kesehatan, lalu **Tambah user (contoh)**. Kesehatan harus memuat `"database": "terhubung"`. Tambah user harus membalas `id` dan `email`. Kalau ekstensi belum terpasang, GET kesehatan bisa dibuka di browser. Untuk POST di PowerShell pakai `curl.exe`, bukan `curl`:
 
 ```bat
 curl.exe http://localhost:3000/kesehatan
+curl.exe -X POST http://localhost:3000/user -H "Content-Type: application/json" -d "{\"namaLengkap\":\"Budi Santoso\",\"email\":\"budi@sekolah.id\",\"telepon\":\"081234567890\"}"
 ```
 
-Persiapan selesai jika kesehatan sudah terhubung, folder `node_modules` ada, dan file README serta REFERENSI-SINTAKS.md sudah terbuka. Setelah itu internet boleh dimatikan.
+Persiapan selesai jika kesehatan sudah terhubung, contoh user berhasil disimpan, folder `node_modules` ada, dan file README serta `src/user` sudah terbuka. Setelah itu internet boleh dimatikan.
 
 ---
 
@@ -410,29 +436,16 @@ Persiapan selesai jika kesehatan sudah terhubung, folder `node_modules` ada, dan
 
 Urutan yang disarankan mengikuti tabel nilai. Berhenti di tahap E sudah tuntas.
 
-### 1. Buat kerangka module
+### 1. Tulis model, lalu buat tabel
 
-```bash
-npx nest g module produk --no-spec
-npx nest g controller produk --no-spec
-npx nest g service produk --no-spec
-npx nest g module penjualan --no-spec
-npx nest g controller penjualan --no-spec
-npx nest g service penjualan --no-spec
-```
-
-Perintah ini jalan tanpa internet karena Nest CLI sudah ada di `node_modules`. `--no-spec` berarti tidak membuat file tes. Ujian ini tidak mewajibkan tes otomatis buatanmu.
-
-### 2. Tulis model, lalu buat tabel
-
-Edit `prisma/schema.prisma`. Jangan mengubah `generator` dan `datasource`.
+Edit `prisma/schema.prisma`. Jangan mengubah `generator`, `datasource`, dan model `User`. Tambahkan model ujian di bawahnya.
 
 ```bash
 npx prisma migrate dev --name init
 npx prisma generate
 ```
 
-`migrate dev` membuat SQL di `prisma/migrations` dan membuat tabel di database `kantin_sekolah`. Butuh hak membuat database bayangan (shadow database). User `root` XAMPP sudah memilikinya. Tidak mengunduh apa pun jika jam persiapan tadi selesai.
+`migrate dev` membuat folder migrasi baru dan membuat tabel ujian. Folder `20251209100000_contoh_user` dibiarkan apa adanya. Butuh hak membuat database bayangan (shadow database). User `root` XAMPP sudah memilikinya. Tidak mengunduh apa pun jika jam persiapan tadi selesai.
 
 Jika schema diubah lagi:
 
@@ -441,13 +454,20 @@ npx prisma migrate dev --name ubah_schema
 npx prisma generate
 ```
 
-### 3. Tulis DTO, service, dan controller
+### 2. Isi service yang sudah ada
 
-Pola ada di `REFERENSI-SINTAKS.md`. Daftarkan module di `app.module.ts` jika CLI belum melakukannya. Jangan menghapus `ConfigModule`, `PrismaModule`, dan `AppController`.
+Route produk dan penjualan sudah terdaftar. Jangan menjalankan `nest g` untuk keduanya.
 
-`PrismaService` di-inject lewat constructor. Module Prisma sudah global.
+File yang kamu isi:
 
-### 4. Nyalakan ulang server dan coba
+- `src/produk/produk.service.ts` — tambah, daftar, detail, ubah
+- `src/penjualan/penjualan.service.ts` — buat nota, daftar, detail, batal
+
+Controller dan DTO sudah menyambungkan path serta validasi form. Method service sekarang membalas 501 sampai kamu menggantinya. Contoh method yang sudah selesai ada di `src/user/user.service.ts`.
+
+Setelah `npx prisma generate`, model `Produk` dipakai sebagai `this.prisma.produk` dan model `Penjualan` sebagai `this.prisma.penjualan`. `PrismaService` sudah di-inject. Jangan menghapus `ConfigModule`, `PrismaModule`, `UserModule`, `ProdukModule`, `PenjualanModule`, dan `AppController`.
+
+### 3. Nyalakan ulang server dan coba
 
 Jika `start:dev` masih berjalan, simpan file dan perhatikan terminal. Jika tipe Prisma tidak ikut berubah, hentikan dengan Ctrl+C lalu:
 
@@ -457,7 +477,7 @@ npm run start:dev
 
 Coba lewat `uji.http`.
 
-### 5. Hitung nilai
+### 4. Hitung nilai
 
 Di terminal **kedua**, pada folder project, saat server masih jalan:
 
